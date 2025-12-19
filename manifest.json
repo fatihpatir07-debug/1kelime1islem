@@ -1,0 +1,16 @@
+{
+    "name": "Bir Kelime Bir İşlem",
+    "short_name": "KBİ",
+    "description": "Klasik Bir Kelime Bir İşlem yarışması - Zekânla yarış!",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#0f172a",
+    "theme_color": "#0f172a",
+    "icons": [
+        {
+            "src": "game_logo.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

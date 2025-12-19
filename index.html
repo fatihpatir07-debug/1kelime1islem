@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="midnight">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Bir Kelime Bir İşlem</title>
+    <meta name="description" content="Klasik Bir Kelime Bir İşlem yarışması - Zekânla yarış!">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+</head>
+
+<body>
+    <div class="bg-decor">
+        <div class="bg-symbol" style="top: 10%; left: 5%;">A</div>
+        <div class="bg-symbol" style="top: 40%; right: 10%; animation-delay: -5s;">7</div>
+        <div class="bg-symbol" style="bottom: 15%; left: 15%; animation-delay: -10s;">K</div>
+        <div class="bg-symbol" style="bottom: 20%; right: 5%; animation-delay: -15s;">9</div>
+    </div>
+    <div id="app">
+        <!-- Host Message -->
+        <div id="host-layer" class="host-container hidden">
+            <div class="host-label">Sunucu</div>
+            <div id="host-msg" class="host-bubble">Merhaba!</div>
+        </div>
+
+        <!-- Main Menu -->
+        <main id="main-menu" class="screen">
+            <header class="logo-container">
+                <h1 class="logo-text">Bir Kelime Bir İşlem</h1>
+                <p class="tagline">Zekânla yarış</p>
+            </header>
+
+            <div class="menu-actions">
+                <button id="mode-2p" class="btn btn-primary lg">
+                    <span class="icon">👥</span> 2 Kişi Oyna
+                </button>
+                <button id="mode-ai" class="btn btn-ghost lg">
+                    <span class="icon">🤖</span> Yapay Zekâya Karşı
+                </button>
+            </div>
+
+            <div class="bottom-controls">
+                <button id="theme-btn" class="btn btn-icon glass" title="Temayı Değiştir">🎨</button>
+                <button id="sound-btn" class="btn btn-icon glass" title="Ses Aç/Kapat">🔊</button>
+                <button id="info-btn" class="btn btn-icon glass" title="Nasıl Oynanır?">ℹ️</button>
+            </div>
+        </main>
+
+        <!-- Name Entry Screen -->
+        <div id="name-modal" class="modal hidden">
+            <div class="modal-content glass">
+                <h2 id="name-title">İsimlerini Girin</h2>
+                <div id="p1-name-area" style="margin: 15px 0;">
+                    <label style="display:block; font-size: 0.8rem; opacity: 0.7;">OYUNCU 1</label>
+                    <input type="text" id="p1-name-input" class="word-input" style="width:100%" placeholder="Adınız">
+                </div>
+                <div id="p2-name-area" style="margin: 15px 0;" class="hidden">
+                    <label style="display:block; font-size: 0.8rem; opacity: 0.7;">OYUNCU 2</label>
+                    <input type="text" id="p2-name-input" class="word-input" style="width:100%" placeholder="Adınız">
+                </div>
+                <button class="btn btn-primary" id="start-game-btn" style="width: 100%; margin-top: 10px;">OYUNU
+                    BAŞLAT</button>
+            </div>
+        </div>
+
+        <!-- Screens will be injected/toggled here -->
+        <section id="game-screen" class="screen hidden"></section>
+        <section id="result-screen" class="screen hidden"></section>
+
+        <!-- Info Modal -->
+        <div id="info-modal" class="modal hidden">
+            <div class="modal-content glass">
+                <button class="close-btn">&times;</button>
+                <div class="info-content">
+                    <!-- Info content from user request will go here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="utils/helpers.js"></script>
+    <script src="utils/sounds.js"></script>
+    <script src="utils/host.js"></script>
+    <script src="logic/word-logic.js"></script>
+    <script src="data/dictionary.js"></script>
+    <script src="logic/math-logic.js"></script>
+    <script src="logic/ai-logic.js"></script>
+    <script src="ui/menu.js"></script>
+    <script src="ui/info-modal.js"></script>
+    <script src="ui/game-view.js"></script>
+    <script src="ui/result-view.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
