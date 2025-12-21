@@ -24,6 +24,9 @@
         <div class="bg-symbol" style="top: 40%; right: 10%; animation-delay: -5s;">7</div>
         <div class="bg-symbol" style="bottom: 15%; left: 15%; animation-delay: -10s;">K</div>
         <div class="bg-symbol" style="bottom: 20%; right: 5%; animation-delay: -15s;">9</div>
+        <div class="bg-symbol" style="top: 25%; left: 40%; animation-delay: -7s;">5</div>
+        <div class="bg-symbol" style="bottom: 45%; left: 60%; animation-delay: -12s;">M</div>
+        <div class="bg-symbol" style="top: 70%; left: 30%; animation-delay: -2s;">X</div>
     </div>
     <div id="app">
         <!-- Host Message -->
@@ -49,9 +52,8 @@
             </div>
 
             <div class="bottom-controls">
-                <button id="theme-btn" class="btn btn-icon glass" title="Temayı Değiştir">🎨</button>
-                <button id="sound-btn" class="btn btn-icon glass" title="Ses Aç/Kapat">🔊</button>
-                <button id="info-btn" class="btn btn-icon glass" title="Nasıl Oynanır?">ℹ️</button>
+                <button id="settings-btn" class="btn btn-icon glass" title="Ayarlar">⚙️</button>
+                <button id="info-btn" class="btn btn-icon glass" title="Nasıl Oynanır?">i</button>
             </div>
         </main>
 
@@ -80,8 +82,55 @@
         <div id="info-modal" class="modal hidden">
             <div class="modal-content glass">
                 <button class="close-btn">&times;</button>
-                <div class="info-content">
-                    <!-- Info content from user request will go here -->
+                <div class="info-content"></div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content glass">
+                <button class="close-btn">&times;</button>
+                <h2 style="color: var(--accent-color); margin-bottom: 20px;">AYARLAR</h2>
+
+                <div class="setting-item">
+                    <label>TUR SAYISI</label>
+                    <div class="range-control">
+                        <input type="range" id="round-slider" min="1" max="10" value="2">
+                        <span id="round-val">4</span>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>YAPAY ZEKÂ ZORLUĞU</label>
+                    <div class="toggle-group" id="difficulty-btns">
+                        <button class="btn btn-ghost active" data-diff="very_easy">ÇOK BASİT</button>
+                        <button class="btn btn-ghost" data-diff="easy">KOLAY</button>
+                        <button class="btn btn-ghost" data-diff="medium">ORTA</button>
+                        <button class="btn btn-ghost" data-diff="hard">ZOR</button>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>SUNUCU SESİ</label>
+                    <div class="toggle-group">
+                        <button class="btn btn-ghost active" data-gender="female">KADIN</button>
+                        <button class="btn btn-ghost" data-gender="male">ERKEK</button>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>SESLERİ KAPAT</label>
+                    <button id="mute-voice-btn" class="btn btn-ghost">SES AÇIK</button>
+                </div>
+
+                <div class="setting-item">
+                    <label>TEMA SEÇİMİ</label>
+                    <div class="theme-grid">
+                        <div class="theme-opt" data-theme="sunset" title="Gün Batımı" style="background: #f59e0b"></div>
+                        <div class="theme-opt" data-theme="midnight" title="Gece" style="background: #0f172a"></div>
+                        <div class="theme-opt" data-theme="nordic" title="İskandinav" style="background: #f8fafc"></div>
+                        <div class="theme-opt" data-theme="royal" title="Kraliyet" style="background: #2d1b69"></div>
+                    </div>
                 </div>
             </div>
         </div>

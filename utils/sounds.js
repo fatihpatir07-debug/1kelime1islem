@@ -12,7 +12,7 @@ const Sounds = {
     },
 
     play(type) {
-        if (!this.isOn || !this.audioCtx) return;
+        if (!window.App.state.isSoundOn || !this.audioCtx) return;
 
         if (this.audioCtx.state === 'suspended') {
             this.audioCtx.resume();

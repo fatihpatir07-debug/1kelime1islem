@@ -25,7 +25,10 @@ const GameView = {
                 <div class="letter-slots" id="letter-container"></div>
                 <div class="word-input-area">
                     <input type="text" class="word-input" id="word-input" placeholder="KELİMENİZİ YAZIN" maxlength="8">
-                    <button class="btn btn-primary" id="submit-word">GÖNDER</button>
+                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                        <button class="btn btn-ghost" id="clear-word">SİL</button>
+                        <button class="btn btn-primary" id="submit-word">GÖNDER</button>
+                    </div>
                 </div>
             </div>
         `;
@@ -34,6 +37,12 @@ const GameView = {
         this.startTimer(() => this.handleTimeout());
 
         document.getElementById('submit-word').onclick = () => this.submitWord();
+        document.getElementById('clear-word').onclick = () => {
+            const input = document.getElementById('word-input');
+            input.value = "";
+            this.screen.querySelectorAll('.letter').forEach(l => l.classList.remove('used'));
+            window.Sounds.play('click');
+        };
         document.getElementById('word-input').onkeyup = (e) => {
             if (e.key === 'Enter') this.submitWord();
         };
@@ -50,7 +59,7 @@ const GameView = {
             </div>
             <div class="timer-container"><div class="timer-bar" id="t-bar"></div></div>
 
-            <div class="game-board" id="math-board-content">
+            <div class="game-board" id="math-board-content" style="height: 100%; width: 100%; display: block;">
                 <!-- Content will be injected by renderMathBoard via initMathLogic -->
             </div>
         `;
@@ -64,8 +73,51 @@ const GameView = {
     initMathLogic(numbers) {
         this.mathState = {
             numbers: numbers.map((n, i) => ({ value: n, id: i, used: false })),
-            currentExp: [] // [num1, op, num2]
+            currentExp: [], // [num1, op, num2]
+            history: [], // Stack of { numbers, currentExp }
+            redoStack: [],
+            nominatedValue: null
         };
+        this.renderMathBoard();
+    },
+
+    saveState() {
+        const stateCopy = {
+            numbers: JSON.parse(JSON.stringify(this.mathState.numbers)),
+            currentExp: [...this.mathState.currentExp]
+        };
+        this.mathState.history.push(stateCopy);
+        this.mathState.redoStack = []; // Clear redo on new action
+    },
+
+    undo() {
+        if (this.mathState.history.length === 0) return;
+
+        // Save current to redo
+        const current = {
+            numbers: JSON.parse(JSON.stringify(this.mathState.numbers)),
+            currentExp: [...this.mathState.currentExp]
+        };
+        this.mathState.redoStack.push(current);
+
+        const last = this.mathState.history.pop();
+        this.mathState.numbers = last.numbers;
+        this.mathState.currentExp = last.currentExp;
+        this.renderMathBoard();
+    },
+
+    redo() {
+        if (this.mathState.redoStack.length === 0) return;
+
+        const current = {
+            numbers: JSON.parse(JSON.stringify(this.mathState.numbers)),
+            currentExp: [...this.mathState.currentExp]
+        };
+        this.mathState.history.push(current);
+
+        const next = this.mathState.redoStack.pop();
+        this.mathState.numbers = next.numbers;
+        this.mathState.currentExp = next.currentExp;
         this.renderMathBoard();
     },
 
@@ -74,28 +126,50 @@ const GameView = {
         if (!board) return;
 
         board.innerHTML = `
-            <div class="target-area">
-                <div class="target-label">HEDEF SAYI</div>
-                <div class="target-number">${this.currentRoundData.target}</div>
-            </div>
-            <div class="number-slots" id="math-numbers">
-                ${this.mathState.numbers.map(n => `
-                    <div class="num-card ${n.used ? 'used' : ''} ${n.isResult ? 'result' : ''} ${n.value >= 10 && !n.isResult ? 'big' : ''}" 
-                         data-id="${n.id}" style="${n.used ? 'opacity: 0.3; pointer-events: none;' : ''}">
-                        ${n.value}
+            <div class="math-board-wrapper">
+                <div class="target-area" style="margin-bottom: 5px; display: flex; align-items: center; justify-content: center; gap: 20px;">
+                    <div>
+                        <div class="target-label" style="font-size: 0.7rem;">HEDEF</div>
+                        <div class="target-number">${this.currentRoundData.target}</div>
                     </div>
-                `).join('')}
-            </div>
-            <div class="math-display" id="math-display">
-                ${this.mathState.currentExp.join(' ')}
-            </div>
-            <div class="math-controls">
-                <button class="math-btn" data-op="+">+</button>
-                <button class="math-btn" data-op="-">-</button>
-                <button class="math-btn" data-op="*">×</button>
-                <button class="math-btn" data-op="/">÷</button>
-                <button class="btn btn-ghost" id="math-clear" style="font-size: 0.8rem">TEMİZLE</button>
-                <button class="btn btn-primary" id="submit-math" style="grid-column: span 3">GÖNDER</button>
+                    <div class="answer-slot-container">
+                        <div class="target-label" style="font-size: 0.7rem;">CEVABINIZ</div>
+                        <div class="answer-slot" id="math-answer-slot">
+                            ${this.mathState.nominatedValue !== null ? this.mathState.nominatedValue : '?'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="math-steps-container">
+                    <div class="number-slots" id="math-numbers" style="margin-bottom: 5px;">
+                        ${this.mathState.numbers.map(n => `
+                            <div class="num-card ${n.used ? 'used' : ''} ${n.isResult ? 'result' : ''} ${n.value >= 10 && !n.isResult ? 'big' : ''}" 
+                                 data-id="${n.id}" style="${n.used ? 'opacity: 0.3; pointer-events: none;' : ''}">
+                                ${n.value}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="math-display" id="math-display" style="min-height: 45px; margin-bottom: 5px;">
+                        ${this.mathState.currentExp.join(' ')}
+                    </div>
+                </div>
+
+                <div class="math-footer" style="padding-top: 5px; margin-top: auto;">
+                    <div class="math-controls" style="margin-bottom: 10px; gap: 5px;">
+                        <button class="math-btn" data-op="+">+</button>
+                        <button class="math-btn" data-op="-">-</button>
+                        <button class="math-btn" data-op="*">×</button>
+                        <button class="math-btn" data-op="/">÷</button>
+                    </div>
+                    <div class="history-btns" style="gap: 5px; margin-bottom: 5px;">
+                        <button class="btn btn-ghost" id="math-undo" ${this.mathState.history.length === 0 ? 'disabled' : ''} style="padding: 10px 5px; font-size: 0.8rem;">GERİ AL</button>
+                        <button class="btn btn-ghost" id="math-redo" ${this.mathState.redoStack.length === 0 ? 'disabled' : ''} style="padding: 10px 5px; font-size: 0.8rem;">İLERİ AL</button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 5px;">
+                        <button class="btn btn-ghost" id="math-clear" style="padding: 10px 5px; font-size: 0.8rem;">TEMİZLE</button>
+                        <button class="btn btn-primary" id="submit-math" style="padding: 10px 5px;">GÖNDER</button>
+                    </div>
+                </div>
             </div>
         `;
 
@@ -108,10 +182,22 @@ const GameView = {
 
         cards.forEach(card => {
             card.onclick = () => {
-                const id = parseInt(card.dataset.id);
+                const id = parseFloat(card.dataset.id);
                 const numObj = this.mathState.numbers.find(n => n.id === id);
 
-                if (this.mathState.currentExp.length === 0 || typeof this.mathState.currentExp[this.mathState.currentExp.length - 1] !== 'number') {
+                // If expression is empty, this could be the answer nomination OR start of expression
+                if (this.mathState.currentExp.length === 0) {
+                    this.mathState.nominatedValue = numObj.value;
+                    window.Sounds.play('click');
+                    // We also start the expression
+                    this.saveState();
+                    this.mathState.currentExp.push(numObj.value);
+                    numObj.used = true;
+                    this.renderMathBoard();
+                } 
+                else if (typeof this.mathState.currentExp[this.mathState.currentExp.length - 1] !== 'number') {
+                    // Continuing an expression
+                    this.saveState();
                     this.mathState.currentExp.push(numObj.value);
                     numObj.used = true;
                     this.checkAndCalculateStep();
@@ -123,6 +209,7 @@ const GameView = {
         ops.forEach(op => {
             op.onclick = () => {
                 if (this.mathState.currentExp.length === 1 && typeof this.mathState.currentExp[0] === 'number') {
+                    this.saveState();
                     this.mathState.currentExp.push(op.dataset.op);
                     this.renderMathBoard();
                 }
@@ -130,11 +217,14 @@ const GameView = {
         });
 
         document.getElementById('math-clear').onclick = () => {
+            this.saveState();
             this.mathState.numbers = this.currentRoundData.numbers.map((n, i) => ({ value: n, id: i, used: false }));
             this.mathState.currentExp = [];
             this.renderMathBoard();
         };
 
+        document.getElementById('math-undo').onclick = () => this.undo();
+        document.getElementById('math-redo').onclick = () => this.redo();
         document.getElementById('submit-math').onclick = () => this.submitMath();
     },
 
@@ -165,9 +255,12 @@ const GameView = {
             }
 
             // Valid step!
-            const newId = Date.now();
+            const newId = this.mathState.numbers.length + 100;
             this.mathState.numbers.push({ value: res, id: newId, used: false, isResult: true });
             this.mathState.currentExp = [];
+            
+            // Auto-nominate the new result as the answer
+            this.mathState.nominatedValue = res;
 
             // Host announces step
             window.Host.speak(`${n1} ${opName} ${n2} eşittir ${res}`);
@@ -186,9 +279,20 @@ const GameView = {
     },
 
     submitMath() {
-        // Last result created is the final answer
-        const results = this.mathState.numbers.filter(n => n.isResult);
-        const finalVal = results.length > 0 ? results[results.length - 1].value : 0;
+        let finalVal = this.mathState.nominatedValue;
+
+        // Fallback to closest if nothing nominated (unlikely now)
+        if (finalVal === null) {
+            const results = this.mathState.numbers.filter(n => n.isResult || !n.used);
+            let minDiff = Infinity;
+            results.forEach(n => {
+                const diff = Math.abs(this.currentRoundData.target - n.value);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    finalVal = n.value;
+                }
+            });
+        }
 
         const score = window.MathLogic.calculateScore(this.currentRoundData.target, finalVal);
         const playerName = this.getPlayerName();
@@ -230,6 +334,14 @@ const GameView = {
                 const div = document.createElement('div');
                 div.className = 'letter';
                 div.textContent = l;
+                div.onclick = () => {
+                    const input = document.getElementById('word-input');
+                    if (input.value.length < 8 && !div.classList.contains('used')) {
+                        input.value += l;
+                        div.classList.add('used');
+                        window.Sounds.play('click');
+                    }
+                };
                 container.appendChild(div);
             }, i * 300);
         });
@@ -258,7 +370,7 @@ const GameView = {
 
     submitWord() {
         const input = document.getElementById('word-input');
-        const word = input.value.trim().toUpperCase('tr-TR');
+        const word = input.value.trim();
         const score = window.WordLogic.calculateScore(word, this.currentRoundData.letters);
 
         this.addScore(score);
@@ -271,16 +383,28 @@ const GameView = {
         else window.App.state.scores.p2 += points;
     },
 
-    showTurnResult(playerName, result, score) {
+    showTurnResult(playerName, result, score, steps = []) {
         const resultOverlay = document.createElement('div');
         resultOverlay.className = 'modal';
+
+        let stepsHtml = "";
+        if (steps && steps.length > 0) {
+            stepsHtml = `
+                <div style="margin: 20px 0; text-align: left; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 8px; font-size: 0.9rem; font-family: monospace;">
+                    <p style="font-weight: bold; margin-bottom: 5px;">İŞLEM ADIMLARI:</p>
+                    ${steps.map(s => `<div>${s}</div>`).join('')}
+                </div>
+            `;
+        }
+
         resultOverlay.innerHTML = `
             <div class="modal-content glass" style="text-align: center;">
                 <h2 style="color: var(--accent-color)">${playerName} SONUCU</h2>
-                <div style="font-size: 1.5rem; margin: 30px 0;">
-                    ${result ? `Cevap: <strong>${result}</strong>` : 'Cevap Yok!'}
+                <div style="font-size: 1.5rem; margin: 20px 0;">
+                    ${result !== null ? `Cevap: <strong>${result}</strong>` : 'Cevap Yok!'}
                 </div>
-                <div style="font-size: 1.2rem; margin-bottom: 30px;">
+                ${stepsHtml}
+                <div style="font-size: 1.2rem; margin-bottom: 20px;">
                     Puan: <strong>${score}</strong>
                 </div>
                 <button class="btn btn-primary" id="continue-btn" style="width: 100%">DEVAM ET</button>
@@ -296,19 +420,30 @@ const GameView = {
         });
     },
 
-    showRoundSummary(bestLabel, bestValue) {
+    showRoundSummary(bestLabel, bestValue, steps = []) {
         const summaryOverlay = document.createElement('div');
         summaryOverlay.className = 'modal';
+
+        let stepsHtml = "";
+        if (steps && steps.length > 0) {
+            stepsHtml = `
+                <div style="margin-top: 20px; text-align: left; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; font-family: monospace;">
+                    <p style="color: var(--accent-color); margin-bottom: 10px; font-weight: bold;">ÇÖZÜM ADIMLARI:</p>
+                    ${steps.map(s => `<div style="margin-bottom: 5px;">${s}</div>`).join('')}
+                </div>
+            `;
+        }
+
         summaryOverlay.innerHTML = `
-            <div class="modal-content glass" style="text-align: center;">
+            <div class="modal-content glass" style="text-align: center; max-width: 500px;">
                 <h2 style="color: var(--accent-color)">TUR SONU ÖZETİ</h2>
                 <div style="margin: 30px 0;">
                     <p style="color: var(--text-secondary); margin-bottom: 10px;">En İyi İhtimal:</p>
                     <div style="font-size: 1.4rem;">
                         ${bestLabel}: <br><strong>${bestValue}</strong>
                     </div>
+                    ${stepsHtml}
                 </div>
-                <br>
                 <div style="font-size: 1.1rem; color: var(--text-secondary);">
                     Skor: ${window.App.state.playerNames.p1} ${window.App.state.scores.p1} - ${window.App.state.playerNames.p2} ${window.App.state.scores.p2}
                 </div>

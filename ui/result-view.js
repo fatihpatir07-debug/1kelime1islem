@@ -7,21 +7,33 @@ const ResultView = {
 
     render() {
         const scores = window.App.state.scores;
-        const winner = scores.p1 > scores.p2 ? "OYUNCU 1" : (scores.p2 > scores.p1 ? (window.App.state.mode === 'ai' ? 'YAPAY ZEKÂ' : 'OYUNCU 2') : "BERABERE");
+        const names = window.App.state.playerNames;
+        let winnerText = "BERABERE";
+        let winnerName = "";
+
+        if (scores.p1 > scores.p2) {
+            winnerName = names.p1;
+            winnerText = winnerName + " KAZANDI!";
+        } else if (scores.p2 > scores.p1) {
+            winnerName = names.p2;
+            winnerText = winnerName + " KAZANDI!";
+        } else {
+            winnerText = "DOSTLUK KAZANDI!";
+        }
 
         this.screen.innerHTML = `
             <div class="winner-banner">
-                <div class="winner-name">${winner === 'BERABERE' ? 'Dostluk Kazandı!' : winner + ' KAZANDI!'}</div>
+                <div class="winner-name">${winnerText}</div>
                 <div class="trophy">🏆</div>
             </div>
 
             <div class="score-summary glass">
                 <div class="score-row">
-                    <span>OYUNCU 1</span>
+                    <span>${names.p1}</span>
                     <span>${scores.p1}</span>
                 </div>
                 <div class="score-row">
-                    <span>${window.App.state.mode === 'ai' ? 'YAPAY ZEKÂ' : 'OYUNCU 2'}</span>
+                    <span>${names.p2}</span>
                     <span>${scores.p2}</span>
                 </div>
             </div>
